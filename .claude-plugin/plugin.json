@@ -1,0 +1,6 @@
+{
+  "name": "persona-test",
+  "description": "AI personas try your app, site or design for the first time and show where people may get stuck. The findings are checked before anything is fixed.",
+  "license": "MIT",
+  "keywords": ["persona", "usability", "ux", "design-review"]
+}
