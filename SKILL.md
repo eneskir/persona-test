@@ -27,7 +27,8 @@ Tell the user in one line who the testers are and that a round with five of them
 - **A copy to break.** Every tester gets a copy of the data, a port if one is needed and a folder of its own. Point everything the product writes (exports, uploads, saves) into that folder. Make one harmless save and see that the real folder did not change. What cannot be pointed there is not tested.
 - **Nothing real.** No real account, message, post, payment or deletion.
 - **Not on the user's screen.** Use a hidden browser or window. If only the real mouse works, ask the user first and say how long it takes.
-- **A way to use it.** Write one small script that clicks, types, presses keys, takes a picture and says what changed. Try it on one task before you start the testers. If your tool already has a browser that several helpers can use at the same time, use that.
+- **A way to use it.** For a page or a site, `use.py` beside this file: it opens the page in a hidden browser that stays open, presses the words that can be seen, types, and saves a picture after every step (`python <this folder>/use.py --help`). One folder for each tester, `close` at the end. For any other program, write one small script that does the same. Try it on one task before you start the testers.
+- **It does not run?** Then ask the user for the permission it needs, or make a picture round and say so in the first line of the report. A picture round is never called hands-on.
 - **Pictures.** For a picture round, take fresh pictures of the final state in the order of the flow, each with its size and what was pressed before it. Include the empty, error and done states that exist. Name variants only A, B, C. A letter stays with its variant, only the order differs from tester to tester.
 
 ## 3. Start the testers

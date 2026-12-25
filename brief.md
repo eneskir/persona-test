@@ -18,7 +18,8 @@ Stay this person. You know only what this person would know and what the screen 
 Never sign in, send, publish, pay or download. Never delete or change anything outside your folder. If a task leads there, stop, write it down and go on with the next one.
 
 **Using it (hands-on round):**
-- Use the product only through: <driver command, with one example of a click, a typed text, a key and a picture>
+- Use the product only through: <driver command. For a page: `python <path>/use.py <your folder> click "New order"`, also `type "..."`, `press Tab`, `scroll down`, `choose "..."`, `back`, `look`; an icon without words: `click 640,300`>
+- One step for each command. <Keyboard only: never use click, double, hover or drag.>
 - Your folder, the only place you may write: <path>. The data in it is a copy; you may change and break it.
 - Look at a picture after every step and decide from the picture. Do not use hidden names or the page's code to find things: if you cannot see it, this person cannot either.
 - Stuck for three tries on the same step → write that the task failed and why, then go on.
