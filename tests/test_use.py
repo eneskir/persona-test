@@ -178,13 +178,20 @@ class Trouble(Session):
         asked = []
 
         class Site(http.server.BaseHTTPRequestHandler):
+            def do_POST(self):
+                asked.append((self.headers["Host"], "sent"))
+                self.send_response(204)
+                self.end_headers()
+
             def do_GET(self):
                 asked.append((self.headers["Host"], self.path))
                 away = f"http://127.0.0.2:{self.server.server_port}/live"
                 self.send_response(302 if self.path == "/moved" else 200)
                 self.send_header("Location" if self.path == "/moved" else "Content-Type", away if self.path == "/moved" else "text/html")
                 self.end_headers()
-                self.wfile.write(f'<p><a href="{away}">Order</a></p><p><a href="/moved">Old address</a></p><p><a href="/here">Here</a></p>'.encode())
+                self.wfile.write(f'<p><a href="{away}">Order</a></p><p><a href="/moved">Old address</a></p><p><a href="/here">Here</a></p>'
+                                 f"""<button onclick="fetch('{away}', {{method: 'POST', body: 'x'}}).catch(() => 0)">Send out</button>"""
+                                 """<button onclick="fetch('/kept', {method: 'POST', body: 'x'})">Send here</button>""".encode())
 
             def log_message(self, *_):
                 pass
@@ -196,6 +203,9 @@ class Trouble(Session):
                 said = self.do("click", words)
                 self.assertIn("so it stays closed", said)
                 self.assertNotIn("Now at", said)
+            self.assertIn("wanted to send something to http://127.0.0.2", self.do("click", "Send out") + self.do("look"))
+            self.do("click", "Send here")
+            self.assertIn((f"127.0.0.1:{site.server_port}", "sent"), asked)
             self.assertIn("/here", self.do("click", "Here"))
             site.shutdown()
         self.assertFalse([host for host, _ in asked if host.startswith("127.0.0.2")])
@@ -242,6 +252,10 @@ class Rules(unittest.TestCase):
                 note.write_text(json.dumps({"port": port, "page": "x"}), encoding="utf-8")
                 self.assertEqual(use.main([folder, step]), 2 if step == "look" else 0)
                 self.assertFalse(note.exists())
+
+    def test_a_note_that_is_closed_for_a_moment(self):
+        with mock.patch.object(use.time, "sleep"), mock.patch.object(use.Path, "read_text", side_effect=[PermissionError, '{"port": 1}']):
+            self.assertEqual(use.read(Path("open.json")), {"port": 1})
 
     def test_a_browser_that_is_not_there(self):
         with tempfile.TemporaryDirectory() as folder, mock.patch.object(use, "find_browser", lambda: str(Path(folder) / "gone.exe")):

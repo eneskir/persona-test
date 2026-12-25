@@ -212,8 +212,11 @@ class Keeper(Page):
             self.tell("A window to pick a file opened. This program cannot pick one.")
         elif event == "Fetch.requestPaused":
             address, asked = values["request"]["url"], {"requestId": values["requestId"]}
-            if values["frameId"] == self.ident and address.lower().startswith("http") and not LOCAL.match(address):
-                self.tell(f"The page wanted to go to {address[:200]}. That is not on this computer, so it stays closed.")
+            outside = address.lower().startswith("http") and not LOCAL.match(address)
+            goes = values["frameId"] == self.ident and values.get("resourceType") == "Document"
+            sends = values["request"]["method"] not in ("GET", "HEAD", "OPTIONS")  # a test build may talk to the real service
+            if outside and (goes or sends):
+                self.tell(f"The page wanted to {'go' if goes else 'send something'} to {address[:200]}. That is not on this computer, so it stays closed.")
                 self.send("Fetch.failRequest", errorReason="Aborted", **asked)
             else:
                 self.send("Fetch.continueRequest", **asked)
@@ -451,7 +454,7 @@ def keep(folder, given):
         page.call("Page.setInterceptFileChooserDialog", enabled=True)
         page.call("Page.addScriptToEvaluateOnNewDocument", source=OUTSIDE, worldName="persona")
         if not given.web:
-            page.call("Fetch.enable", patterns=[{"urlPattern": "*", "resourceType": "Document"}])
+            page.call("Fetch.enable", patterns=[{"urlPattern": "*", "resourceType": "Document"}, {"urlPattern": "http*"}])
         ready = folder / "open.part"
         ready.write_text(json.dumps({"port": port, "page": page.ident, **{name: getattr(given, name) or usual for name, usual in WINDOW.items()}}))
         ready.replace(note)
@@ -469,6 +472,16 @@ def keep(folder, given):
             if not profile.exists():
                 break
             time.sleep(0.2)
+
+
+def read(note):
+    """What stands in open.json. Right after it was written, Windows can still keep it closed for a moment."""
+    for _ in range(50):
+        try:
+            return json.loads(note.read_text())
+        except PermissionError:
+            time.sleep(0.1)
+    raise OSError(f"cannot read {note}")
 
 
 def start(folder, given):
@@ -548,7 +561,7 @@ def main(argv=None):
         return 0
     note = folder / "open.json"
     try:
-        opened = json.loads(note.read_text()) if note.is_file() else None
+        opened = read(note) if note.is_file() else None
         if opened and given.step == "close":
             close(folder, opened["port"], opened["page"])
             return 0
@@ -563,7 +576,7 @@ def main(argv=None):
                 raise OSError(f"this folder is already open with another {', '.join(other)}. Close it first")
             if not opened:
                 start(folder, given)
-                opened = json.loads(note.read_text())
+                opened = read(note)
             before["saved"] = downloads(folder)
             (folder / "last.json").unlink(missing_ok=True)
         elif not opened:

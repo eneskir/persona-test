@@ -41,7 +41,7 @@ Say "only look" if you want the report and no fixes.
 
 - **The testers are AI.** They can show that a word is unclear or that a step is easy to miss. They cannot tell you whether people like or need your product.
 - **It costs a lot of tokens.** Five testers who use a real program can take half an hour. It never starts on its own.
-- **It can press buttons.** For a page or a site, `use.py` opens it in the browser you already have (Chrome, Edge, Brave or Chromium), hidden and with an empty profile that is deleted afterwards. The testers press only what can be seen and look at a picture after every step. A live site stays closed to them unless you allow it. You need Python 3.10 or newer for this part. For other programs the AI tool writes a small script of its own.
+- **It can press buttons.** For a page or a site, `use.py` opens it in the browser you already have (Chrome, Edge, Brave or Chromium), hidden and with an empty profile that is deleted afterwards. The testers press only what can be seen and look at a picture after every step. A live site stays closed to them unless you allow it, and a page on your computer can load pictures and fonts from outside but send nothing there. You need Python 3.10 or newer for this part. For other programs the AI tool writes a small script of its own.
 
 ## What has been tried
 
