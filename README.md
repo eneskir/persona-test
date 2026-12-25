@@ -22,7 +22,7 @@ In Claude Code, type these two lines:
 Or copy it into your skills folder:
 
 ```
-git clone https://github.com/eneskir/persona-test ~/.claude/skills/persona-test
+git clone https://github.com/eneskir/persona-test "$HOME/.claude/skills/persona-test"
 ```
 
 Another tool: clone it anywhere and tell the tool to read its `SKILL.md` when you say "persona test".
