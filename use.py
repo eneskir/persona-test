@@ -15,6 +15,7 @@ minutes. What the page downloads goes to FOLDER/saved. Each tester uses a folder
 
 import argparse
 import base64
+import contextlib
 import json
 import os
 import re
@@ -460,7 +461,8 @@ def keep(folder, given):
     finally:
         if program:
             program.kill()
-            program.wait()
+            with contextlib.suppress(subprocess.TimeoutExpired):  # on a busy computer it can take minutes to be gone
+                program.wait(20)
         note.unlink(missing_ok=True)  # before the profile, which can take a while: the folder is free now
         for _ in range(100):
             shutil.rmtree(profile, ignore_errors=True)
