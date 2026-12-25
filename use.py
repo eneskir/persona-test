@@ -38,6 +38,7 @@ KEYS = {"Tab": 9, "Enter": 13, "Escape": 27, "Space": 32, "Backspace": 8, "Delet
         "ArrowLeft": 37, "ArrowUp": 38, "ArrowRight": 39, "ArrowDown": 40}
 HELD = {"Alt": 1, "Control": 2, "Meta": 4, "Shift": 8}
 LOCAL = re.compile(r"(?i)https?://(localhost|127\.0\.0\.1|\[::1\]|[\w.-]+\.(localhost|test))(:\d+)?([/?#]|$)")
+LOOKS = ("Document", "Stylesheet", "Script", "Image", "Font", "Media")
 NEEDS_TEXT = ("open", "click", "double", "type", "press", "choose", "hover", "drag", "scroll")
 
 
@@ -214,9 +215,10 @@ class Keeper(Page):
             address, asked = values["request"]["url"], {"requestId": values["requestId"]}
             outside = address.lower().startswith("http") and not LOCAL.match(address)
             goes = values["frameId"] == self.ident and values.get("resourceType") == "Document"
-            sends = values["request"]["method"] not in ("GET", "HEAD", "OPTIONS")  # a test build may talk to the real service
+            # A test build may talk to the real service. Only what a page needs to look right may come from there.
+            sends = values["request"]["method"] != "GET" or values.get("resourceType") not in LOOKS
             if outside and (goes or sends):
-                self.tell(f"The page wanted to {'go' if goes else 'send something'} to {address[:200]}. That is not on this computer, so it stays closed.")
+                self.tell(f"The page wanted to {'go' if goes else 'talk'} to {address[:200]}. That is not on this computer, so it stays closed.")
                 self.send("Fetch.failRequest", errorReason="Aborted", **asked)
             else:
                 self.send("Fetch.continueRequest", **asked)
@@ -300,6 +302,20 @@ OUTSIDE = """addEventListener("click", event => {
   const link = event.composedPath().find(e => typeof e.protocol === "string" && e.href);
   if (link && !/^(https?|file|data|blob|javascript|about)?:$/.test(link.protocol)) {
     event.preventDefault(); alert("This link opens another program: " + link.href.slice(0, 150)); } }, true)"""
+
+
+# A second window is not watched, so what leads outside opens in the first one, where it is stopped and named.
+ONE_WINDOW = r"""(() => {
+  const outside = to => { try { const url = new URL(to, document.baseURI); return /^https?:$/.test(url.protocol)
+    && !/^(localhost|127\.0\.0\.1|\[::1\]|[\w.-]+\.(localhost|test))$/i.test(url.hostname); } catch { return false; } };
+  const open = window.open, submit = HTMLFormElement.prototype.submit;
+  window.open = function (to, ...rest) { if (!to || !outside(to)) return open.call(this, to, ...rest); location.href = to; return null; };
+  HTMLFormElement.prototype.submit = function () { if (outside(this.action)) this.target = "_self"; return submit.call(this); };
+  addEventListener("submit", event => { const by = event.submitter;
+    if (outside(by?.hasAttribute("formaction") ? by.formAction : event.target.action)) { event.target.target = "_self"; by?.removeAttribute("formtarget"); } });
+  addEventListener("click", event => { const link = event.composedPath().find(e => e.href && e.target);
+    if (link && outside(link.href)) link.target = "_self"; }, true);
+})()"""
 
 
 def windows(port):
@@ -454,6 +470,7 @@ def keep(folder, given):
         page.call("Page.setInterceptFileChooserDialog", enabled=True)
         page.call("Page.addScriptToEvaluateOnNewDocument", source=OUTSIDE, worldName="persona")
         if not given.web:
+            page.call("Page.addScriptToEvaluateOnNewDocument", source=ONE_WINDOW)
             page.call("Fetch.enable", patterns=[{"urlPattern": "*", "resourceType": "Document"}, {"urlPattern": "http*"}])
         ready = folder / "open.part"
         ready.write_text(json.dumps({"port": port, "page": page.ident, **{name: getattr(given, name) or usual for name, usual in WINDOW.items()}}))

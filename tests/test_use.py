@@ -191,7 +191,10 @@ class Trouble(Session):
                 self.end_headers()
                 self.wfile.write(f'<p><a href="{away}">Order</a></p><p><a href="/moved">Old address</a></p><p><a href="/here">Here</a></p>'
                                  f"""<button onclick="fetch('{away}', {{method: 'POST', body: 'x'}}).catch(() => 0)">Send out</button>"""
-                                 """<button onclick="fetch('/kept', {method: 'POST', body: 'x'})">Send here</button>""".encode())
+                                 """<button onclick="fetch('/kept', {method: 'POST', body: 'x'})">Send here</button>"""
+                                 f"""<button onclick="fetch('{away}?name=x').catch(() => 0)">Ask out</button> <a target="_blank" href="{away}">New window</a>
+                                 <button onclick="window.open('{away}')">Pop up</button>
+                                 <form method="post" target="_blank" action="{away}"><button>Order now</button></form>""".encode())
 
             def log_message(self, *_):
                 pass
@@ -199,11 +202,12 @@ class Trouble(Session):
         with http.server.ThreadingHTTPServer(("127.0.0.1", 0), Site) as site:
             threading.Thread(target=site.serve_forever, daemon=True).start()
             self.do("open", f"http://127.0.0.1:{site.server_port}/")
-            for words in ("Order", "Old address"):
+            for words in ("Order", "Old address", "New window", "Pop up", "Order now"):
                 said = self.do("click", words)
                 self.assertIn("so it stays closed", said)
                 self.assertNotIn("Now at", said)
-            self.assertIn("wanted to send something to http://127.0.0.2", self.do("click", "Send out") + self.do("look"))
+            self.assertIn("wanted to talk to http://127.0.0.2", self.do("click", "Send out") + self.do("look"))
+            self.assertIn("wanted to talk to http://127.0.0.2", self.do("click", "Ask out") + self.do("look"))
             self.do("click", "Send here")
             self.assertIn((f"127.0.0.1:{site.server_port}", "sent"), asked)
             self.assertIn("/here", self.do("click", "Here"))
