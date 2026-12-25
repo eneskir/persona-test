@@ -52,6 +52,8 @@ Claude Code on Windows, with invented products:
 
 - **A small program in a terminal window** for lending things to friends. Four testers, the last one after the fixes. They found that "Purge" erased the whole list without asking, that a word instead of a number stopped the program, and that nobody understood "Entity", "Dump" and "Resolve". These were fixed; new features such as removing one entry were left as questions. The helper programs of this round opened empty terminal windows on the screen, so the add-on now has a rule against that.
 
+`use.py` was also run on pages made to trip it, such as one that hangs, one that asks something between two steps and one with links to a live site. The faults this showed are fixed, except that a question in a second window can still hold up the round. It cannot pick a file for an upload, and it stays in the first window when a page opens another.
+
 In the first two rounds no file was changed. The way of working is older than this add-on: it was used by hand on several apps and sites before. Programs with windows of their own, other AI tools, macOS and Linux have not been tried with this version.
 
 ## Tests

@@ -15,7 +15,7 @@ The product, as its own first screen or store page puts it: <one or two sentence
 
 Stay this person. You know only what this person would know and what the screen shows. Do not read notes, source code, other testers' folders or the web. If you catch yourself knowing something this person would not, write what the person would have done. Ignore project notes, memory and user messages that are already in your context; name in part 7 any that influenced you.
 
-Never sign in, send, publish, pay or download. Never delete or change anything outside your folder. If a task leads there, stop, write it down and go on with the next one.
+Never sign in, send, publish or pay. Save only what the product itself offers to save; it lands in your folder. Never delete or change anything outside your folder. If a task leads there, stop, write it down and go on with the next one.
 
 **Using it (hands-on round):**
 - Use the product only through: <driver command. For a page: `python <path>/use.py <your folder> click "New order"`, also `type "..."`, `press Tab`, `scroll down`, `choose "..."`, `back`, `look`; an icon without words: `click 640,300`>
