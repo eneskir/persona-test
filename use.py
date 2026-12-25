@@ -286,10 +286,13 @@ def keep(folder, given):
     note, told = folder / "open.json", profile / "DevToolsActivePort"
     try:
         for _ in range(200):
-            if told.is_file() and told.read_text().strip():
+            try:
+                port = int(told.read_text().split()[0])
                 break
-            time.sleep(0.1)
-        port = int(told.read_text().split()[0])
+            except (OSError, IndexError):  # not there yet, or the browser is still writing it
+                time.sleep(0.1)
+        else:
+            raise OSError("the browser did not start")
         page = Page(port)  # the size holds as long as this connection does
         page.call("Emulation.setDeviceMetricsOverride", width=given.width, height=given.height, deviceScaleFactor=given.scale, mobile=False)
         page.call("Emulation.setEmulatedMedia", features=[{"name": "prefers-color-scheme", "value": "dark" if given.dark else "light"}])
