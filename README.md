@@ -1,5 +1,7 @@
 # persona-test
 
+> **This skill has moved.** It lives with all the others in [one repository](https://github.com/eneskir/one-braincell-addons/tree/main/skills/persona-test) and is kept up to date there.
+
 AI personas try your app, site or design for the first time and show where people may get stuck. It does not replace testing with real people.
 
 You know your own product too well to see what is confusing in it. Say "persona test" and your AI coding tool makes up three to five users, such as a newcomer, somebody in a hurry who presses the wrong button or somebody who uses only the keyboard. A separate helper plays each one. The helpers are not told why the design is the way it is, so they cannot be kind to it.
