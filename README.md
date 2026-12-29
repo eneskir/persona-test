@@ -1,6 +1,6 @@
 # persona-test
 
-> **This skill has moved.** It lives with all the others in [one repository](https://github.com/eneskir/one-braincell-addons/tree/main/skills/persona-test) and is kept up to date there.
+> **This skill has moved.** It lives with all the others in [Trust Issues](https://github.com/eneskir/trust-issues/tree/main/skills/persona-test) and is kept up to date there.
 
 AI personas try your app, site or design for the first time and show where people may get stuck. It does not replace testing with real people.
 
